@@ -1,8 +1,18 @@
-import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { api, setToken, type AuthUser } from '../api'
 
-type AuthResponse = { token: string; user: AuthUser }
+import { useState, type FormEvent } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
+
+import {
+  api,
+  setToken,
+  setUser,
+  type AuthUser,
+} from '../api'
+
+type AuthResponse = {
+  token: string
+  user: AuthUser
+}
 
 function LoginRegisterPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login')
@@ -12,6 +22,7 @@ function LoginRegisterPage() {
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
   const navigate = useNavigate()
 
   const switchMode = (newMode: 'login' | 'register') => {
@@ -19,7 +30,7 @@ function LoginRegisterPage() {
     setError(null)
   }
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError(null)
 
@@ -29,18 +40,40 @@ function LoginRegisterPage() {
     }
 
     setSubmitting(true)
+
     try {
-      const path = mode === 'login' ? '/auth/login' : '/auth/register'
+      const path =
+        mode === 'login' ? '/auth/login' : '/auth/register'
+
       const body =
-        mode === 'login' ? { email, password } : { name, email, password }
+        mode === 'login'
+          ? { email, password }
+          : { name, email, password }
+
       const res = await api<AuthResponse>(path, {
         method: 'POST',
         body: JSON.stringify(body),
       })
+
+      // Save authentication token
       setToken(res.token)
-      navigate('/search')
+
+      // Save authenticated user information
+      // This also notifies App.tsx through auth-change
+      setUser(res.user)
+
+      // Redirect according to the user's role
+      if (res.user.role === 'admin') {
+        navigate('/admin/claims', { replace: true })
+      } else {
+        navigate('/search', { replace: true })
+      }
     } catch (err) {
-      setError((err as Error).message)
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again.',
+      )
     } finally {
       setSubmitting(false)
     }
@@ -49,6 +82,7 @@ function LoginRegisterPage() {
   return (
     <main className="auth-page">
       <div className="auth-card">
+
         <div className="auth-header">
           <h1>Search&Find</h1>
           <p>
@@ -61,23 +95,37 @@ function LoginRegisterPage() {
         <div className="auth-tabs">
           <button
             type="button"
-            className={mode === 'login' ? 'auth-tab active' : 'auth-tab'}
+            className={
+              mode === 'login'
+                ? 'auth-tab active'
+                : 'auth-tab'
+            }
             onClick={() => switchMode('login')}
           >
             Log In
           </button>
+
           <button
             type="button"
-            className={mode === 'register' ? 'auth-tab active' : 'auth-tab'}
+            className={
+              mode === 'register'
+                ? 'auth-tab active'
+                : 'auth-tab'
+            }
             onClick={() => switchMode('register')}
           >
             Register
           </button>
         </div>
 
-        {error && <p className="auth-error">{error}</p>}
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <form onSubmit={handleSubmit}>
+
           {mode === 'register' && (
             <div className="form-group">
               <label htmlFor="name">Full Name</label>
@@ -91,6 +139,7 @@ function LoginRegisterPage() {
               />
             </div>
           )}
+
           <div className="form-group">
             <label htmlFor="email">University Email</label>
             <input
@@ -102,6 +151,7 @@ function LoginRegisterPage() {
               required
             />
           </div>
+
           <div className="form-group">
             <label htmlFor="password">Password</label>
             <input
@@ -114,9 +164,12 @@ function LoginRegisterPage() {
               required
             />
           </div>
+
           {mode === 'register' && (
             <div className="form-group">
-              <label htmlFor="confirm-password">Confirm Password</label>
+              <label htmlFor="confirm-password">
+                Confirm Password
+              </label>
               <input
                 id="confirm-password"
                 type="password"
@@ -128,12 +181,25 @@ function LoginRegisterPage() {
               />
             </div>
           )}
-          <button type="submit" className="submit-button auth-submit" disabled={submitting}>
-            {submitting ? 'Please wait…' : mode === 'login' ? 'Log In' : 'Create Account'}
+
+          <button
+            type="submit"
+            className="submit-button auth-submit"
+            disabled={submitting}
+          >
+            {submitting
+              ? 'Please wait...'
+              : mode === 'login'
+                ? 'Log In'
+                : 'Create Account'}
           </button>
+
         </form>
 
-        <Link to="/search" className="auth-back-link">Continue as visitor</Link>
+        <Link to="/search" className="auth-back-link">
+          Continue as visitor
+        </Link>
+
       </div>
     </main>
   )

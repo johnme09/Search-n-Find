@@ -27,7 +27,7 @@ claimsRouter.post('/items/:id/claims', requireAuth, async (req, res, next) => {
                 .status(400)
                 .json({ error: 'Only found items can be claimed' })
         }
-        if (['Returned', 'Closed'].includes(item.lifecycle)) {
+        if (['Returned', 'Claim Approved', 'Closed'].includes(item.lifecycle)) {
             return res.status(400).json({ error: 'Item is no longer available' })
         }
         if (item.userId == claimantId) {
