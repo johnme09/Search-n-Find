@@ -143,7 +143,7 @@ function ReportItemPage() {
                 onChange={(e) => setLocation(e.target.value)}
                 required
               >
-                <option value="">Select a location</option>
+                <option value="" disabled hidden>Select a location</option>
                 <option value="Cole Clubhouse">Cole Clubhouse</option>
                 <option value="ETCS">ETCS</option>
                 <option value="Helmke Library">Helmke Library</option>
