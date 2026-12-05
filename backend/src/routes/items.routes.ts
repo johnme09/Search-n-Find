@@ -4,6 +4,7 @@ import { Types } from 'mongoose'
 import { Item } from '../models/Item.js'
 import { Claim } from '../models/Claim.js'
 import { requireAuth } from '../middleware/auth.js'
+import { upload } from '../middleware/upload.js'
 
 export const itemsRouter = Router()
 
@@ -33,6 +34,7 @@ function serializeItem(item: any) {
         lifecycle: item.lifecycle,
         date: item.date,
         description: item.description,
+        photoUrl: item.photoUrl ?? null,
     }
 }
 
@@ -78,6 +80,7 @@ itemsRouter.get('/mine/activity', requireAuth, async (req, res, next) => {
                 status: r.status,
                 lifecycle: r.lifecycle,
                 date: r.date,
+                photoUrl: r.photoUrl ?? null,
             })),
             claims: claims.map((c) => {
                 const item = c.itemId as any
@@ -115,16 +118,24 @@ itemsRouter.get('/:id', async (req, res, next) => {
 })
 
 // POST /api/items
-itemsRouter.post('/', requireAuth, async (req, res, next) => {
-    try {
-        const body = reportSchema.parse(req.body)
-        const item = await Item.create({
-            ...body,
-            userId: new Types.ObjectId(req.user!.id),
-            lifecycle: 'Active',
-        })
-        res.status(201).json({ item: serializeItem(item) })
-    } catch (err) {
-        next(err)
-    }
-})
+itemsRouter.post(
+    '/',
+    requireAuth,
+    upload.single('photo'),
+    async (req, res, next) => {
+        try {
+            const body = reportSchema.parse(req.body)
+            const photoUrl = req.file ? `/uploads/${req.file.filename}` : null
+
+            const item = await Item.create({
+                ...body,
+                photoUrl,
+                userId: new Types.ObjectId(req.user!.id),
+                lifecycle: 'Active',
+            })
+            res.status(201).json({ item: serializeItem(item) })
+        } catch (err) {
+            next(err)
+        }
+    },
+)

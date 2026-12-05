@@ -13,22 +13,32 @@ function ReportItemPage() {
   const [created, setCreated] = useState<Item | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+
+  const onPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null
+    setPhoto(file)
+    setPreview(file ? URL.createObjectURL(file) : null)
+  }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError(null)
     setSubmitting(true)
+    const formData = new FormData()
+    formData.append('name', itemName)
+    formData.append('category', category)
+    formData.append('location', location)
+    formData.append('status', itemType)
+    formData.append('date', date)
+    formData.append('description', description)
+    if (photo) formData.append('photo', photo)
+
     try {
       const res = await api<{ item: Item }>('/items', {
         method: 'POST',
-        body: JSON.stringify({
-          name: itemName,
-          category,
-          location,
-          status: itemType,
-          date,
-          description,
-        }),
+        body: formData,
       })
       setCreated(res.item)
     } catch (err) {
@@ -149,6 +159,19 @@ function ReportItemPage() {
                 onChange={(e) => setDate(e.target.value)}
                 required
               />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="photo">Photo (optional)</label>
+              <input
+                id="photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={onPhotoChange}
+              />
+              {preview && (
+                <img src={preview} alt="Preview" className="photo-preview" />
+              )}
             </div>
 
             <div className="form-group">

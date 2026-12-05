@@ -1,5 +1,11 @@
 
 const BASE = 'http://localhost:4000/api'
+const API_ORIGIN = BASE.replace(/\/api$/, '')
+
+export function photoUrl(path?: string | null): string | null {
+    if (!path) return null
+    return path.startsWith('http') ? path : `${API_ORIGIN}${path}`
+}
 
 // Authenticated user type
 export type AuthUser = {
@@ -57,11 +63,12 @@ export async function api<T>(
     options: RequestInit = {},
 ): Promise<T> {
     const token = getToken()
+    const isFormData = options.body instanceof FormData
 
     const res = await fetch(`${BASE}${path}`, {
         ...options,
         headers: {
-            'Content-Type': 'application/json',
+            ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
             ...options.headers,
         },
@@ -86,13 +93,14 @@ export type Item = {
     location: string
     status: 'Lost' | 'Found'
     lifecycle:
-        | 'Active'
-        | 'Claim Requested'
-        | 'Claim Approved'
-        | 'Returned'
-        | 'Closed'
+    | 'Active'
+    | 'Claim Requested'
+    | 'Claim Approved'
+    | 'Returned'
+    | 'Closed'
     date: string
     description?: string
+    photoUrl?: string | null
 }
 
 // Report activity type
@@ -104,6 +112,7 @@ export type ReportActivity = {
     status: 'Lost' | 'Found'
     lifecycle: string
     date: string
+    photoUrl?: string | null
 }
 
 // Claim activity type

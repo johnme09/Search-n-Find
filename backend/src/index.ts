@@ -28,6 +28,8 @@ const staticPath = path.join(__dirname, 'dist')
 app.use('/assets', express.static(path.join(staticPath, 'assets')))
 app.use(express.static(staticPath))
 
+app.use('/uploads', express.static('uploads'))
+
 // SPA fallback - ONLY for non-asset, non-API routes
 app.get(/^\/(.*)$/, (req, res, next) => {
     // Skip API routes

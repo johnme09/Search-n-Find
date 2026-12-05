@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { api, getToken, type Item } from '../api'
+import { api, getToken, photoUrl, type Item } from '../api'
 
 function ItemDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -142,6 +142,12 @@ function ItemDetailPage() {
             {item.status}
           </span>
         </div>
+
+        {item.photoUrl && (
+          <div className="item-photo">
+            <img src={photoUrl(item.photoUrl)!} alt={item.name} />
+          </div>
+        )}
 
         {/* Item information */}
         <div className="item-detail-info">

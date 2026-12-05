@@ -130,7 +130,7 @@ select {
   margin-bottom: 20px;
 }
 
-.results > p {
+.results>p {
   padding: 40px;
   text-align: center;
   color: #6b7280;
@@ -164,6 +164,7 @@ select {
     font-size: 2rem;
   }
 }
+
 /* =========================
    Item Cards
    ========================= */
@@ -175,10 +176,16 @@ select {
 }
 
 .item-card {
+  display: flex;
+  flex-direction: column;
   padding: 24px;
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
+}
+
+.item-card>.details-button {
+  margin-top: auto;
 }
 
 .item-card-header {
@@ -236,6 +243,7 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
 .details-button {
   display: block;
   width: 100%;
@@ -253,6 +261,7 @@ select {
 .details-button:hover {
   background: #374151;
 }
+
 /* =========================
    Item Detail Page
    ========================= */
@@ -385,6 +394,7 @@ select {
     text-align: center;
   }
 }
+
 /* =========================
    Report Item Page
    ========================= */
@@ -540,6 +550,7 @@ select {
     text-align: center;
   }
 }
+
 /* =========================
    My Activity Page
    ========================= */
@@ -680,6 +691,7 @@ select {
     gap: 8px;
   }
 }
+
 /* =========================
    Login / Register Page
    ========================= */
@@ -802,6 +814,7 @@ select {
     padding: 24px;
   }
 }
+
 /* =========================
    Admin Claim Review
    ========================= */
@@ -975,6 +988,7 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
 /* =========================
    Claim History
    ========================= */
@@ -1005,4 +1019,33 @@ select {
 .history-entry:first-of-type {
   border-top: none;
   padding-top: 0;
+}
+
+/* =========================
+   Images
+   ========================= */
+
+.item-card-thumb {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.item-photo img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f3f4f6;
+  margin: 1rem 0;
+}
+
+.photo-preview {
+  margin-top: 0.5rem;
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 8px;
+  object-fit: cover;
 }

@@ -32,6 +32,7 @@ const itemSchema = new Schema(
         },
         date: { type: String, required: true }, // ISO date (YYYY-MM-DD)
         description: { type: String, required: true, maxlength: 2000 },
+        photoUrl: { type: String, default: null, maxlength: 500 },
     },
     { timestamps: true },
 )

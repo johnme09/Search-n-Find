@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api, type Item } from '../api'
+import { api, photoUrl, type Item } from '../api'
 
 function SearchPage() {
   const [searchTerm, setSearchTerm] = useState('')
@@ -74,6 +74,13 @@ function SearchPage() {
           <div className="item-grid">
             {items.map((item) => (
               <article className="item-card" key={item.id}>
+                {item.photoUrl && (
+                  <img
+                    src={photoUrl(item.photoUrl)!}
+                    alt={item.name}
+                    className="item-card-thumb"
+                  />
+                )}
                 <div className="item-card-header">
                   <h3>{item.name}</h3>
 
