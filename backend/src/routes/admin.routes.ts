@@ -70,12 +70,54 @@ adminRouter.post('/claims/:id/decision', async (req, res, next) => {
         }
 
         const nextStatus = action === 'approve' ? 'Approved' : 'Denied'
-        const nextLifecycle = action === 'approve' ? 'Claim Approved' : 'Active'
+        const nextLifecycle =
+            action === 'approve' ? 'Claim Approved' : 'Active'
 
         claim.status = nextStatus
         claim.decidedAt = new Date()
         claim.adminNote = note ?? null
         await claim.save()
+
+        //auto-deny all other pending claims
+        if (action === 'approve') {
+            const others = await Claim.find({
+                itemId: claim.itemId._id,
+                _id: { $ne: claim._id },
+                status: 'Pending',
+            })
+
+            await Claim.updateMany(
+                {
+                    itemId: claim.itemId._id,
+                    _id: { $ne: claim._id },
+                    status: 'Pending',
+                },
+                {
+                    $set: {
+                        status: 'Denied',
+                        decidedAt: new Date(),
+                        adminNote: 'Another claim for this item was approved.',
+                    },
+                },
+            )
+
+            // Log a history entry for each auto-denied claim
+            for (const other of others) {
+                const populated = await other.populate(
+                    'claimantId',
+                    'email',
+                )
+                const email = (populated.claimantId as any)?.email
+                if (email) {
+                    await logHistory(
+                        claim.itemId._id,
+                        email,
+                        'Denied',
+                        'Automatically denied — another claim was approved.',
+                    )
+                }
+            }
+        }
 
         const item = await Item.findById(claim.itemId._id)
         if (item) {
