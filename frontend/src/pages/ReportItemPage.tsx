@@ -144,9 +144,17 @@ function ReportItemPage() {
                 required
               >
                 <option value="">Select a location</option>
-                <option value="Library">Library</option>
-                <option value="Student Center">Student Center</option>
-                <option value="Engineering Building">Engineering Building</option>
+                <option value="Cole Clubhouse">Cole Clubhouse</option>
+                <option value="ETCS">ETCS</option>
+                <option value="Helmke Library">Helmke Library</option>
+                <option value="Kettler Hall">Kettler Hall</option>
+                <option value="Liberal Arts">Liberal Arts</option>
+                <option value="Music Center">Music Center</option>
+                <option value="Neff Hall">Neff Hall</option>
+                <option value="Science Building">Science Building</option>
+                <option value="Visual Arts Building">Visual Arts Building</option>
+                <option value="Walb Student Union">Walb Student Union</option>
+                <option value="Somewhere Else on Campus">Somewhere Else on Campus</option>
               </select>
             </div>
 
