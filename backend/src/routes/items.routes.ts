@@ -93,6 +93,7 @@ itemsRouter.get('/mine/activity', requireAuth, async (req, res, next) => {
                     status: item?.status,
                     date: item?.date,
                     claimStatus: c.status,
+                    adminNote: c.adminNote ?? null,
                 }
             }),
         })

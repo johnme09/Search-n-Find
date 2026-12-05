@@ -889,6 +889,15 @@ select {
   white-space: nowrap;
 }
 
+.claim-note {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff7ed;
+  border-left: 3px solid #f59e0b;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
 .claim-status.pending {
   background: #fef3c7;
   color: #92400e;

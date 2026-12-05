@@ -115,6 +115,11 @@ function MyActivityPage() {
                       <span><strong>Location:</strong> {claim.location}</span>
                       <span><strong>Date:</strong> {claim.date}</span>
                     </div>
+                    {claim.adminNote && (
+                      <div className="claim-note">
+                        <strong>Admin note:</strong> {claim.adminNote}
+                      </div>
+                    )}
                     <Link to={`/items/${claim.itemId}`} className="details-button">
                       View Details
                     </Link>

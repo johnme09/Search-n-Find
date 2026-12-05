@@ -23,6 +23,7 @@ const claimSchema = new Schema(
             index: true,
         },
         decidedAt: { type: Date, default: null },
+        adminNote: { type: String, default: null, maxlength: 2000 },
     },
     { timestamps: true },
 )

@@ -7,6 +7,9 @@ function AdminClaimReviewPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [notes, setNotes] = useState<Record<string, string>>({})
+
+
 
   const reload = () => {
     setLoading(true)
@@ -23,10 +26,12 @@ function AdminClaimReviewPage() {
 
   const decide = async (id: string, action: 'approve' | 'deny') => {
     try {
+      const note = notes[id]?.trim() || undefined
       await api(`/admin/claims/${id}/decision`, {
         method: 'POST',
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, note }),
       })
+      setNotes((n) => ({ ...n, [id]: '' }))
       reload()
     } catch (err) {
       setError((err as Error).message)
@@ -120,6 +125,21 @@ function AdminClaimReviewPage() {
                   <h4>Supporting Description</h4>
                   <p>{claim.description}</p>
                 </div>
+                <div className="form-group">
+                  <label htmlFor={`note-${claim.id}`}>
+                    Note to claimant (optional)
+                  </label>
+                  <textarea
+                    id={`note-${claim.id}`}
+                    rows={3}
+                    maxLength={2000}
+                    placeholder="e.g. Please bring your student ID to the front desk."
+                    value={notes[claim.id] ?? ''}
+                    onChange={(e) =>
+                      setNotes((n) => ({ ...n, [claim.id]: e.target.value }))
+                    }
+                  />
+                </div>
                 <div className="admin-actions">
                   <button type="button" className="approve-button" onClick={() => decide(claim.id, 'approve')}>
                     Approve
@@ -174,6 +194,12 @@ function AdminClaimReviewPage() {
                   <h4>Supporting Description</h4>
                   <p>{claim.description}</p>
                 </div>
+                {claim.adminNote && (
+                  <div className="admin-claim-details">
+                    <h4>Admin Note</h4>
+                    <p>{claim.adminNote}</p>
+                  </div>
+                )}
                 <div className="admin-actions">
                   {claim.status === 'Approved' && claim.lifecycle === 'Claim Approved' && (
                     <button type="button" className="approve-button" onClick={() => markReturned(claim.id)}>

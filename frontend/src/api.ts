@@ -125,6 +125,7 @@ export type ClaimActivity = {
     status: 'Lost' | 'Found'
     date: string
     claimStatus: 'Pending' | 'Approved' | 'Denied'
+    adminNote?: string | null
 }
 
 // Admin claim type
@@ -139,6 +140,7 @@ export type AdminClaim = {
     status: 'Pending' | 'Approved' | 'Denied'
     date: string
     decidedAt: string | null
+    adminNote?: string | null
 }
 
 // Claim history type

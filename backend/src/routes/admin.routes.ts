@@ -47,6 +47,7 @@ adminRouter.get('/claims', async (_req, res, next) => {
                 status: c.status,
                 date: c.createdAt.toISOString(),
                 decidedAt: c.decidedAt?.toISOString() ?? null,
+                adminNote: c.adminNote ?? null,
             })),
         })
     } catch (err) {
@@ -54,12 +55,14 @@ adminRouter.get('/claims', async (_req, res, next) => {
     }
 })
 
-const decisionSchema = z.object({ action: z.enum(['approve', 'deny']) })
+const decisionSchema = z.object({
+    action: z.enum(['approve', 'deny']),
+    note: z.string().max(2000).optional(),
+})
 
-// POST /api/admin/claims/:id/decision
 adminRouter.post('/claims/:id/decision', async (req, res, next) => {
     try {
-        const { action } = decisionSchema.parse(req.body)
+        const { action, note } = decisionSchema.parse(req.body)
         const claim = await loadClaimWithItem(req.params.id)
         if (!claim) return res.status(404).json({ error: 'Claim not found' })
         if (claim.status !== 'Pending') {
@@ -67,11 +70,11 @@ adminRouter.post('/claims/:id/decision', async (req, res, next) => {
         }
 
         const nextStatus = action === 'approve' ? 'Approved' : 'Denied'
-        const nextLifecycle =
-            action === 'approve' ? 'Claim Approved' : 'Active'
+        const nextLifecycle = action === 'approve' ? 'Claim Approved' : 'Active'
 
         claim.status = nextStatus
         claim.decidedAt = new Date()
+        claim.adminNote = note ?? null
         await claim.save()
 
         const item = await Item.findById(claim.itemId._id)
@@ -84,10 +87,17 @@ adminRouter.post('/claims/:id/decision', async (req, res, next) => {
             claim.itemId._id,
             claim.claimantId.email,
             nextStatus,
-            `Claim ${nextStatus.toLowerCase()} by Administrator.`,
+            note
+                ? `Claim ${nextStatus.toLowerCase()} by Administrator. Note: ${note}`
+                : `Claim ${nextStatus.toLowerCase()} by Administrator.`,
         )
 
-        res.json({ ok: true, status: nextStatus, lifecycle: nextLifecycle })
+        res.json({
+            ok: true,
+            status: nextStatus,
+            lifecycle: nextLifecycle,
+            adminNote: claim.adminNote,
+        })
     } catch (err) {
         next(err)
     }
