@@ -1,6 +1,6 @@
 //needs change for hosting
-const BASE = 'http://localhost:4000/api'
-const API_ORIGIN = BASE.replace(/\/api$/, '')
+const BASE = '/api'
+const API_ORIGIN = ''
 
 export function photoUrl(path?: string | null): string | null {
     if (!path) return null

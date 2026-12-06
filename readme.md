@@ -1,5 +1,5 @@
 To run:
-create .env in ./backend with JWT_SECRET and MONGODB_URI
+create .env in ./backend with JWT_SECRET, MONGODB_URI and CORS_ORIGIN
 run "nmp i" in ./frontend
 run "nmp run build" in ./frontend
 
