@@ -30,7 +30,7 @@ claimsRouter.post('/items/:id/claims', requireAuth, async (req, res, next) => {
         if (['Returned', 'Claim Approved', 'Closed'].includes(item.lifecycle)) {
             return res.status(400).json({ error: 'Item is no longer available' })
         }
-        if (item.userId == claimantId) {
+        if (item.userId.equals(claimantId)) {
             return res
                 .status(400)
                 .json({ error: 'You cannot claim your own item' })

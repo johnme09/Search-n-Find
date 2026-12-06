@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { api, getToken, photoUrl, type Item } from '../api'
+import { api, getToken, getUser, photoUrl, type Item } from '../api'
 
 function ItemDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -122,6 +122,8 @@ function ItemDetailPage() {
     (item.lifecycle === 'Active' ||
       item.lifecycle === 'Claim Requested')
 
+  const isOwner = !!item.userId && item.userId === getUser()?.id
+
   return (
     <main className="item-detail-page">
       <div className="item-detail-card">
@@ -231,7 +233,7 @@ function ItemDetailPage() {
           <div className="item-detail-actions">
 
             {/* Logged-in users can claim eligible items */}
-            {claimable && getToken() && (
+            {claimable && getToken() && !isOwner && (
               <button
                 type="button"
                 className="claim-button"
@@ -242,6 +244,13 @@ function ItemDetailPage() {
               >
                 Claim This Item
               </button>
+            )}
+
+            {/* Owner can't claim own items */}
+            {isOwner && claimable && (
+              <p className="claim-message" role="status">
+                This is your own report — you can't claim it.
+              </p>
             )}
 
             {/* Visitors must log in first */}

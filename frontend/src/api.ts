@@ -101,6 +101,7 @@ export type Item = {
     date: string
     description?: string
     photoUrl?: string | null
+    userId?: string
 }
 
 // Report activity type
