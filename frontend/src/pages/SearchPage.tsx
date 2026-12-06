@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, photoUrl, type Item } from '../api'
+import { CAMPUS_LOCATIONS } from '../constants/locations'
 
 function SearchPage() {
   const [searchTerm, setSearchTerm] = useState('')
@@ -39,27 +40,42 @@ function SearchPage() {
       <div className="search-controls">
         <input
           type="text"
+          aria-label="Search by item name"
           placeholder="Search by item name..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <select
+          aria-label="Filter by status"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
           <option value="">All Statuses</option>
           <option value="lost">Lost</option>
           <option value="found">Found</option>
         </select>
-        <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+        <select
+          aria-label="Filter by category"
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+        >
           <option value="">All Categories</option>
           <option value="electronics">Electronics</option>
           <option value="clothing">Clothing</option>
           <option value="documents">Documents</option>
           <option value="other">Other</option>
         </select>
-        <select value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)}>
+        <select
+          aria-label="Filter by location"
+          value={locationFilter}
+          onChange={(e) => setLocationFilter(e.target.value)}
+        >
           <option value="">All Locations</option>
-          <option value="library">Library</option>
-          <option value="student-center">Student Center</option>
-          <option value="engineering">Engineering Building</option>
+          {CAMPUS_LOCATIONS.map((location) => (
+            <option key={location} value={location}>
+              {location}
+            </option>
+          ))}
         </select>
 
         <button type="button">Search</button>

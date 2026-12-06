@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, getToken, type Item } from '../api'
+import { CAMPUS_LOCATIONS } from '../constants/locations'
 
 function ReportItemPage() {
   const [itemType, setItemType] = useState<'Lost' | 'Found'>('Lost')
@@ -15,6 +16,12 @@ function ReportItemPage() {
   const navigate = useNavigate()
   const [photo, setPhoto] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview)
+    }
+  }, [preview])
 
   const onPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null
@@ -144,17 +151,11 @@ function ReportItemPage() {
                 required
               >
                 <option value="" disabled hidden>Select a location</option>
-                <option value="Cole Clubhouse">Cole Clubhouse</option>
-                <option value="ETCS">ETCS</option>
-                <option value="Helmke Library">Helmke Library</option>
-                <option value="Kettler Hall">Kettler Hall</option>
-                <option value="Liberal Arts">Liberal Arts</option>
-                <option value="Music Center">Music Center</option>
-                <option value="Neff Hall">Neff Hall</option>
-                <option value="Science Building">Science Building</option>
-                <option value="Visual Arts Building">Visual Arts Building</option>
-                <option value="Walb Student Union">Walb Student Union</option>
-                <option value="Somewhere Else on Campus">Somewhere Else on Campus</option>
+                {CAMPUS_LOCATIONS.map((campusLocation) => (
+                  <option key={campusLocation} value={campusLocation}>
+                    {campusLocation}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -175,10 +176,15 @@ function ReportItemPage() {
                 id="photo"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                aria-label="Upload an item photo"
                 onChange={onPhotoChange}
               />
               {preview && (
-                <img src={preview} alt="Preview" className="photo-preview" />
+                <img
+                  src={preview}
+                  alt="Preview of selected item photo"
+                  className="photo-preview"
+                />
               )}
             </div>
 
