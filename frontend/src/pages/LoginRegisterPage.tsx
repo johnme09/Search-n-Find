@@ -90,6 +90,16 @@ function LoginRegisterPage() {
               ? 'Log in to manage your lost and found activity.'
               : 'Create your Search&Find account.'}
           </p>
+          <p>
+            Browse items without signing in. Register or log in to report or
+            claim items.
+          </p>
+          {mode === 'register' && (
+            <p>
+              Students, staff, and campus visitors can register using a
+              personal email address.
+            </p>
+          )}
         </div>
 
         <div className="auth-tabs">
@@ -141,11 +151,11 @@ function LoginRegisterPage() {
           )}
 
           <div className="form-group">
-            <label htmlFor="email">University Email</label>
+            <label htmlFor="email">Email Address</label>
             <input
               id="email"
               type="email"
-              placeholder="name@university.edu"
+              placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
