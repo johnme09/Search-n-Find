@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   BrowserRouter,
   Routes,
@@ -48,6 +48,8 @@ function RequireAdmin({
 function AppContent() {
   // Only trust a user after authentication has been verified
   const [user, setCurrentUser] = useState<AuthUser | null>(null)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   // Track whether a saved session is being checked
   const [checkingSession, setCheckingSession] = useState(
@@ -55,6 +57,24 @@ function AppContent() {
   )
 
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) {
+      return
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false)
+        menuButtonRef.current?.focus()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isMobileMenuOpen])
+
+  const closeMobileMenu = () => setIsMobileMenuOpen(false)
 
   // Keep authentication state synchronized
   useEffect(() => {
@@ -110,6 +130,7 @@ function AppContent() {
 
   // Logout
   const handleLogout = () => {
+    closeMobileMenu()
     setToken(null)
     setUser(null)
 
@@ -129,26 +150,50 @@ function AppContent() {
     <div className="app">
       {/* Navigation */}
       <header className="navbar">
-        <Link to="/search" className="logo">
+        <Link to="/search" className="logo" onClick={closeMobileMenu}>
           Search&Find
         </Link>
 
-        <nav>
-          <Link to="/search">
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className="mobile-menu-toggle"
+          aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+        >
+          <svg
+            className="mobile-menu-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d={isMobileMenuOpen ? 'M5 5l14 14M19 5L5 19' : 'M4 5h16M4 12h16M4 19h16'}
+            />
+          </svg>
+        </button>
+
+        <nav
+          id="primary-navigation"
+          className={isMobileMenuOpen ? 'is-open' : undefined}
+          aria-label="Primary navigation"
+        >
+          <Link to="/search" onClick={closeMobileMenu}>
             Search
           </Link>
 
-          <Link to="/report">
+          <Link to="/report" onClick={closeMobileMenu}>
             Report Item
           </Link>
 
-          <Link to="/activity">
+          <Link to="/activity" onClick={closeMobileMenu}>
             My Activity
           </Link>
 
           {/* Administrator-only link */}
           {user?.role === 'admin' && (
-            <Link to="/admin/claims">
+            <Link to="/admin/claims" onClick={closeMobileMenu}>
               Claim Review
             </Link>
           )}
@@ -172,6 +217,7 @@ function AppContent() {
             <Link
               to="/login"
               className="login-button"
+              onClick={closeMobileMenu}
             >
               Login
             </Link>
